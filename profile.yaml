@@ -1,0 +1,490 @@
+# ============================================================================
+# AcmePay Social Media Manager — brand brief and operating rules
+#
+# This file is the single source of truth for who we are, what we may claim,
+# what we post about and when. Every draft the agent writes is grounded in it.
+#
+# NO SECRETS IN THIS FILE. Tokens and app secrets live in AWS Secrets Manager.
+# ============================================================================
+
+version: 1
+
+# ---------------------------------------------------------------------------
+# Identity — facts sourced from https://example.com/ (read 2026-12-22).
+# Anything the agent states as fact must be traceable to this block.
+# ---------------------------------------------------------------------------
+identity:
+  founder:
+    name: Alex Founder
+    role: Chief Executive Officer
+    company: Acme Private Limited
+    # The non-obvious-founder angle: this is a reach asset, use it.
+    background: >-
+      Several years in retail operations before founding a
+      payments company. Not a career fintech insider — came to the problem from
+      running real projects with real counters and real customers.
+
+  company:
+    name: AcmePay
+    legal_name: Acme Private Limited
+    website: https://example.com/
+    contact_email: founder@example.com
+    tagline: Pay at the counter with your face
+    one_liner: >-
+      AcmePay is building a point-of-sale terminal that links a customer's
+      face to their UPI ID. Look at the terminal, confirm with your PIN, and the
+      payment runs over UPI. Nothing to take out of your pocket.
+    how_it_works:
+      - Register once — link your face to your UPI ID in the AcmePay app.
+      - Look at the terminal — it matches your face to your registration.
+      - Confirm with your PIN — the second factor. Payment runs over UPI.
+    # Deliberately conservative. The compliance linter reads this.
+    stage: pre_launch_mvp
+    stage_statement: >-
+      MVP stage. A pilot in Pune and Jaipur is planned. The service is not
+      yet available to the public. Going live depends on the approvals and bank
+      partnerships a UPI service needs.
+    tech_stack: [InsightFace, FAISS, FastAPI, Flutter]
+    next_milestone: Pilot with 10 to 25 terminals at merchants in Pune and Jaipur.
+
+  team:
+    - name: Alex Founder
+      role: Chief Executive Officer
+      owns: Leads the company.
+    - name: Sam Operator
+      role: Chief Operating Officer
+      owns: Operations, regulatory compliance and merchant onboarding.
+    - name: Ravi Engineer
+      role: Chief Technology Officer
+      owns: Face recognition stack, backend, app and terminal hardware.
+
+  # Verifiable milestones. Drafts may cite these; they may not invent others.
+  proof_points:
+    - date: 2025-06-30
+      label: Core face recognition stack built
+      detail: InsightFace, FAISS, FastAPI and Flutter.
+    - date: 2025-09-30
+      label: Accepted into the Example Accelerator programme
+    - date: 2025-12-02
+      label: Acme Private Limited incorporated
+    - date: 2026-03-20
+      label: Recognised as a startup by DPIIT, Government of India
+      detail: Certificate no. DIPP000000.
+      caveat: >-
+        DPIIT recognition confirms startup status. It is not an approval to
+        operate a payment service. Never imply otherwise.
+    - date: 2026-06-30
+      label: First internal face payment transaction completed
+      caveat: Internal. Not a public or commercial transaction.
+    - date: 2026-10-31
+      label: Incubated at the Example Incubator
+      detail: Recognised by the Government of Maharashtra.
+    - date: 2026-10-31
+      label: Example field pilot
+      caveat: >-
+        Participants included students (minors). See guardrails.media_consent —
+        media from this pilot is consent-gated.
+
+  # The strongest investor narrative available, and a tailwind — not a claim
+  # of compliance or approval.
+  regulatory:
+    framework: RBI Authentication Mechanisms for Digital Payment Transactions Directions, 2025
+    in_force_since: 2026-04-01
+    what_it_requires: >-
+      Two factors for domestic digital payments, and it allows biometrics, such
+      as a face scan, to be used as one of them.
+    our_position: >-
+      AcmePay is designed as face plus PIN — two factors by construction.
+      The rules create the opening; they are not an endorsement of AcmePay.
+    framing_rule: >-
+      Always frame as "the rules allow this category" — never as "we are
+      approved", "we are compliant" or "we are RBI-backed".
+
+# ---------------------------------------------------------------------------
+# Accounts — fill in as each is created/connected. Nothing is connected yet.
+# IDs only. Tokens live in Secrets Manager (secret names, not values, below).
+# ---------------------------------------------------------------------------
+accounts:
+  instagram:
+    handle: example_founder
+    ig_user_id: "17840000000000000"
+    connected: true
+    account_type: BUSINESS            # Instagram-Login token; resolves no FB Page
+    secret_name: acmepay/social-agent/instagram
+  facebook:
+    page_name: null
+    page_id: null
+    connected: false
+    # Created in phase 3. Instagram Graph access actually runs through the
+    # linked Page token, so this may end up holding the same value.
+    secret_name: acmepay/social-agent/facebook
+  linkedin:
+    personal_profile_url: null
+    company_page_url: null
+    connected: false
+    # History comes from the analytics export only — never scraped.
+    history_source: analytics_export
+    publish_mode: copy_out    # copy_out | api  (api needs an approved LinkedIn product)
+    secret_name: acmepay/social-agent/linkedin  
+  email:
+    address: founder@example.com
+    connected: true
+    provider: hostinger_imap
+    secret_name: acmepay/social-agent/email
+
+
+meta_api:
+  # Verified working 2026-12-22. Bump deliberately; never hardcoded in code.
+  graph_api_version: v27.0
+
+# ---------------------------------------------------------------------------
+# Audience — drives topic scoring and the angle of every draft.
+# ---------------------------------------------------------------------------
+audience:
+  primary_geo: India
+  primary_cities: [Pune, Jaipur]
+  segments:
+    - key: india_tech_startup
+      name: Indian tech & startup professionals
+      weight: 0.30
+      cares_about: [how it was built, hard engineering problems, India-specific constraints]
+    - key: investors
+      name: Investors and potential investors
+      weight: 0.25
+      cares_about: [market timing, regulatory tailwind, traction, team, defensibility]
+      note: >-
+        Attract, never solicit. No fundraising asks, no return claims, no
+        "DM me to invest". Signal quality and let them come.
+    - key: merchants_clients
+      name: Prospective pilot merchants & clients
+      weight: 0.20
+      cares_about: [does it work at my counter, setup effort, customer reaction, cost]
+    - key: recruiters_talent
+      name: Recruiters, hiring managers & prospective team
+      weight: 0.10
+      cares_about: [what we are building, calibre of the team, the mission]
+    - key: mass_reach
+      name: Mass audience / reach
+      weight: 0.15
+      cares_about: [the "pay with your face" idea itself, privacy questions, the future of payments]
+      note: >-
+        Reach is a means, not the goal. A viral post that confuses the product
+        or invites a privacy backlash is a net loss.
+
+# ---------------------------------------------------------------------------
+# Content pillars. target_mix must sum to 1.0 (config.py validates this).
+# ---------------------------------------------------------------------------
+pillars:
+  - key: founder_journey
+    name: Founder journey & vision
+    target_mix: 0.35
+    description: >-
+      Alex in first person. Why an operations manager is building payments
+      infrastructure, what the last year actually felt like, decisions and
+      doubts. The relatability engine.
+    angles:
+      - The non-obvious founder — what years of operations work taught me about counters
+      - Why I could not let the "pay with your face" idea go
+      - What I got wrong this month
+      - The gap between the demo and the deployment
+    needs_metrics: false
+
+  - key: building_in_public
+    name: Building in public
+    target_mix: 0.30
+    description: >-
+      Concrete progress on the terminal, the app and the pilot. Hardware on the
+      bench, failure modes, what the pilot taught us. Shows motion.
+    angles:
+      - What broke on the bench this week
+      - Why face recognition at a counter is harder than in a photo app
+      - The hardware we threw away
+      - What first-time users actually do at a face terminal
+    needs_metrics: false
+
+  - key: ai_and_agents
+    name: AI/ML & agents
+    target_mix: 0.20
+    description: >-
+      The technical substance: InsightFace, FAISS vector search at the edge,
+      latency budgets, liveness and spoofing, on-device vs server inference.
+      Earns credibility with engineers and technical investors.
+    angles:
+      - FAISS at a checkout counter — the latency budget
+      - Liveness detection and why a photo should not pay
+      - Edge inference tradeoffs on cheap hardware
+    needs_metrics: false
+
+  - key: fintech_regulatory
+    name: Fintech & regulatory insight
+    target_mix: 0.15
+    description: >-
+      The RBI 2025 authentication directions, UPI mechanics, what biometric
+      payments mean in practice. The investor-timing pillar.
+    angles:
+      - What the RBI two-factor directions actually changed on 1 April 2026
+      - Why we built on UPI instead of a new network
+      - Biometrics as a factor — the privacy question, answered honestly
+    needs_metrics: false
+    extra_scrutiny: true   # regulatory claims get the strictest compliance pass
+
+# ---------------------------------------------------------------------------
+# Tone
+# ---------------------------------------------------------------------------
+tone:
+  voice: warm_personal
+  person: first_person_singular
+  reading_level: plain
+  rules:
+    - Write as Alex, in first person. "I", not "we", for anything personal.
+    - Use "we" only for company actions and team work.
+    - Short sentences. One idea per line.
+    - Lead with something specific and true, not a generic hook.
+    - Concrete details over adjectives — name the board, the city, the number.
+    - Let the reader reach the conclusion; do not announce the lesson twice.
+    - End with a real question only when you actually want the answer.
+  avoid:
+    - Hustle-culture language ("grind", "crushing it", "let that sink in").
+    - 'Hype words: "game-changer", "revolutionary", "disruptive", "unlock", "leverage".'
+    - Fake vulnerability and manufactured cliffhangers.
+    - Engagement bait ("comment YES", "share if you agree", "who else?").
+    - Thread-bait numbered listicles with no substance.
+    - Claiming certainty about launch dates or approvals.
+  emoji:
+    instagram: sparing       # 0-3, only where they carry meaning
+    linkedin: rare           # 0-1
+    facebook: sparing
+  hashtags:
+    instagram: {min: 5, max: 12, style: lowercase_specific}
+    linkedin: {min: 0, max: 3, style: titlecase_broad}
+    facebook: {min: 0, max: 3, style: lowercase_specific}
+  length:
+    instagram: {min_chars: 300, max_chars: 2200}
+    linkedin: {min_chars: 600, max_chars: 3000}
+    facebook: {min_chars: 200, max_chars: 1500}
+
+# ---------------------------------------------------------------------------
+# Guardrails. The compliance linter enforces these. Severity:
+#   block = cannot be approved or published until resolved
+#   warn  = surfaced on the draft, approval still possible
+# ---------------------------------------------------------------------------
+guardrails:
+  banned_claims:
+    - id: regulator_approval
+      severity: block
+      patterns:
+        - 'rbi[- ]?(approved|certified|backed|authoris?zed|licen[cs]ed)'
+        - 'npci[- ]?(approved|certified|backed|authoris?zed|licen[cs]ed)'
+        - 'approved by (the )?(rbi|npci|reserve bank)'
+        - 'government[- ]?approved payment'
+      reason: >-
+        AcmePay holds no payment-service approval. DPIIT recognition is
+        startup recognition, not an operating approval.
+      suggestion: >-
+        Say what is true: "the RBI's 2025 directions allow biometrics as one of
+        two factors, and we are built as face plus PIN."
+
+    - id: licensed_or_live
+      severity: block
+      patterns:
+        # "we are live" / "AcmePay is now regulated" / "the terminal is licensed"
+        - '\b(we|acmepay|acme|the (service|terminal|product|app))\s+(is|are|''re|''s)\s+(now\s+|officially\s+|fully\s+)?(live|licen[cs]ed|regulated|operational)\b'
+        - '\b(now|officially) (live|launched) (across|in|at)\b'
+        - '\bavailable (now|today) (to|for) (the public|everyone|all)\b'
+        - '\baccepting payments\b'
+      reason: The service is not available to the public.
+      suggestion: Use the approved stage statement, or "pilot" framing.
+
+    - id: launch_date_promise
+      severity: block
+      patterns:
+        - 'launch(ing)? (on|in|by) (january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]|\d{4})'
+        - 'go(ing)? live (on|in|by) '
+        - 'will be (live|available) (by|in|on) '
+      reason: >-
+        Going live depends on approvals and bank partnerships outside our
+        control. A public date we miss is a credibility loss.
+      suggestion: '"Next: a pilot with 10 to 25 terminals in Pune and Jaipur."'
+
+    - id: investment_solicitation
+      severity: block
+      patterns:
+        - '\b(guaranteed|assured) returns?\b'
+        - '\b\d+ ?x returns?\b'
+        - '\binvest now\b'
+        - '\b(dm|message) me to invest\b'
+        - '\b(round is )?open (for|to) investors?\b'
+        - '\bpre[- ]?seed round (is )?open\b'
+      reason: >-
+        Public solicitation of investment is a regulatory problem and reads as
+        desperate. Attract investors with signal, not with an ask.
+      suggestion: Show traction and judgement. Let the inbound happen.
+
+    - id: security_absolutes
+      severity: block
+      patterns:
+        - '\b(100%|completely|totally) (secure|safe|private|unhackable)\b'
+        - '\bcannot be (hacked|spoofed|fooled)\b'
+        - '\bzero risk\b'
+      reason: >-
+        An absolute security claim from a biometrics company is indefensible
+        and invites exactly the attack that disproves it.
+      suggestion: Describe the actual mechanism — face plus PIN, two factors.
+
+    - id: biometric_overreach
+      severity: warn
+      patterns:
+        - '\bwe (store|keep|save) (your )?(face|photo|image)s?\b'
+        - '\bface (data|print)s? (are|is) stored\b'
+        - '\bno (pin|password) (needed|required)\b'
+      reason: >-
+        Face-data handling and the PIN second factor are the two things the
+        audience is most sensitive about. Phrase them precisely or not at all.
+      suggestion: >-
+        Describe registration as linking a face to a UPI ID, and always keep the
+        PIN visible as the second factor.
+
+    - id: engagement_bait
+      severity: warn
+      patterns:
+        - '\bcomment (yes|below|if you)\b'
+        - '\bshare if you agree\b'
+        - '\btag (someone|a friend) who\b'
+        - '\bwho else (thinks|feels|agrees)\b'
+        - '\blet that sink in\b'
+      reason: Cheapens the account and suppresses reach on LinkedIn.
+      suggestion: Ask a question you genuinely want answered, or ask nothing.
+
+    - id: unverified_metrics
+      severity: warn
+      patterns:
+        - '\b\d[\d,]*\+? (merchants?|stores?|users?|customers?|terminals?|counters?) (are |is |have |has )?(onboard|using|live|signed up|deployed)\b'
+        - '\b(thousands|millions) of (transactions?|users?|payments?)\b'
+      reason: >-
+        Pre-launch. Any usage number must trace to identity.proof_points or it
+        is a fabrication.
+      suggestion: Cite a proof point, or drop the number.
+
+  # Hedges that must appear when a draft touches going-live / approvals.
+  required_hedges:
+    - trigger: '\b(go(ing)? live|launch|public|rollout|approval)\b'
+      must_contain_one_of:
+        - 'approval'
+        - 'partnership'
+        - 'pilot'
+        - 'not yet available'
+      reason: >-
+        Do not let a launch-adjacent post read as a launch announcement.
+
+  # Media that cannot be published until consent is recorded here.
+  media_consent:
+    restricted_media:
+      - id: pilot_media_minors
+        description: Photos and video from the example pilot with student participants.
+        reason: >-
+          Participants included students, i.e. minors. Publishing identifiable
+          images of children — by a face-recognition company — needs verifiable
+          parental consent under the DPDP Act, 2023, and is the single largest
+          press risk in this account.
+        consent_recorded: false
+        consent_reference: null   # set to the written-consent record, then flip above
+        blocks: true
+        # Safe alternative the agent should reach for instead:
+        alternative: >-
+          Describe the pilot in words, or use framing that shows hands, the
+          terminal and the counter without identifiable faces.
+    # Any draft attaching media tagged with a restricted id is blocked.
+    require_alt_text: true
+
+# ---------------------------------------------------------------------------
+# Timing. All schedules are IST. Priors are used until there is enough of the
+# founder's own data — see analytics.min_samples_per_bucket.
+# ---------------------------------------------------------------------------
+timing:
+  timezone: Asia/Kolkata
+  cadence_per_week:
+    linkedin: 4
+    instagram: 3
+    facebook: 2
+  min_gap_hours: 18
+  # Prior belief about good IST slots for an India-first professional audience.
+  # weight is a relative multiplier, not a probability.
+  priors:
+    linkedin:
+      - {days: [Mon, Tue, Wed, Thu], hour: 8,  weight: 1.30}
+      - {days: [Mon, Tue, Wed, Thu], hour: 9,  weight: 1.25}
+      - {days: [Mon, Tue, Wed, Thu], hour: 13, weight: 1.10}
+      - {days: [Mon, Tue, Wed, Thu], hour: 19, weight: 1.20}
+      - {days: [Mon, Tue, Wed, Thu], hour: 20, weight: 1.15}
+      - {days: [Fri], hour: 9,  weight: 1.05}
+      - {days: [Sat, Sun], hour: 11, weight: 0.75}
+    instagram:
+      - {days: [Mon, Tue, Wed, Thu, Fri], hour: 13, weight: 1.10}
+      - {days: [Mon, Tue, Wed, Thu, Fri], hour: 20, weight: 1.30}
+      - {days: [Mon, Tue, Wed, Thu, Fri], hour: 21, weight: 1.25}
+      - {days: [Sat, Sun], hour: 12, weight: 1.05}
+      - {days: [Sat, Sun], hour: 21, weight: 1.15}
+    facebook:
+      - {days: [Mon, Tue, Wed, Thu, Fri], hour: 9,  weight: 1.10}
+      - {days: [Mon, Tue, Wed, Thu, Fri], hour: 13, weight: 1.05}
+      - {days: [Mon, Tue, Wed, Thu, Fri], hour: 20, weight: 1.20}
+      - {days: [Sat, Sun], hour: 11, weight: 0.90}
+  # No scheduling inside these IST windows.
+  blackout_hours: {start: 0, end: 6}
+
+# ---------------------------------------------------------------------------
+# Analytics behaviour — deliberately conservative about small samples.
+# ---------------------------------------------------------------------------
+analytics:
+  min_samples_per_bucket: 4     # below this, report "insufficient data"
+  prior_weight: 8               # pseudo-observations pulling toward timing.priors
+  trend_window_days: 28
+  # What actually drives distribution, vs what only looks good.
+  metric_weights:
+    share_rate: 0.30
+    save_rate: 0.25
+    engagement_rate_on_reach: 0.20
+    comment_to_like_ratio: 0.15
+    follows_per_1k_reach: 0.10
+
+# ---------------------------------------------------------------------------
+# Research sources. Official feeds and public APIs only — no scraping, ever.
+# ---------------------------------------------------------------------------
+research:
+  max_age_days: 14
+  max_topics: 25
+  feeds:
+    - {name: RBI Press Releases, url: "https://www.rbi.org.in/pressreleases_rss.xml", pillars: [fintech_regulatory], trust: high}
+    - {name: RBI Notifications, url: "https://www.rbi.org.in/notifications_rss.xml", pillars: [fintech_regulatory], trust: high}
+    - {name: PIB Releases, url: "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", pillars: [fintech_regulatory, building_in_public], trust: high}
+    - {name: Inc42, url: "https://inc42.com/feed/", pillars: [fintech_regulatory, building_in_public], trust: medium}
+    - {name: Entrackr, url: "https://entrackr.com/feed/", pillars: [fintech_regulatory], trust: medium}
+    - {name: Moneycontrol Startups, url: "https://www.moneycontrol.com/rss/technology.xml", pillars: [fintech_regulatory], trust: medium}
+    - {name: arXiv cs.CV, url: "http://export.arxiv.org/rss/cs.CV", pillars: [ai_and_agents], trust: high}
+  apis:
+    - {name: Hacker News (Algolia), kind: hn_algolia, queries: [UPI, "face recognition", payments india, biometric payment], pillars: [ai_and_agents, fintech_regulatory]}
+  keywords:
+    boost: [UPI, NPCI, RBI, biometric, face recognition, liveness, point of sale, merchant, DPDP, two-factor, authentication, InsightFace, FAISS, edge inference]
+    block: [crypto airdrop, betting, loan app, get rich]
+
+# ---------------------------------------------------------------------------
+# Bedrock
+# ---------------------------------------------------------------------------
+bedrock:
+  region: ap-south-1
+  # Newest Opus, routed globally. Swap to the India-resident profile below if
+  # inference must stay in-region.
+  model_id: global.anthropic.claude-opus-5-5
+  model_id_india_resident: in.anthropic.claude-opus-5
+  vision_model_id: global.anthropic.claude-opus-5-5
+  effort: high
+  max_tokens: 16000
+
+# ---------------------------------------------------------------------------
+# Publishing. Dry-run until Alex says otherwise.
+# ---------------------------------------------------------------------------
+publishing:
+  enabled: false            # false = log what would be posted, publish nothing
+  require_approval: true    # never flip this to false
+  variants_per_draft: 3
+  instagram_daily_limit: 50 # Meta content-publishing limit, per 24h

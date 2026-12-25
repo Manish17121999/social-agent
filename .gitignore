@@ -1,0 +1,60 @@
+# ---- secrets: never commit ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+credentials.json
+client_secret*.json
+token*.json
+aws-exports.js
+samconfig.local.toml
+
+# ---- uploaded / exported user data (may contain PII) ----
+data/
+uploads/
+*.xlsx
+*.xls
+!docs/*.xlsx
+screenshots/
+# LinkedIn data archives: messages.csv inside carries third-party DMs, phone
+# numbers and email addresses. Never commit one, wherever it gets unpacked.
+*LinkedInDataExport*
+messages.csv
+Rich_Media.csv
+Profile.csv
+PhoneNumbers.csv
+Email?Addresses.csv
+Positions.csv
+Registration.csv
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- aws sam ----
+.aws-sam/
+packaged.yaml
+
+# ---- editors / os ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# build artefacts
+*.tar.gz
+
+# Local reference files (may contain sensitive data)
+knowledge/

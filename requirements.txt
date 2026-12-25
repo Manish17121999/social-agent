@@ -1,0 +1,13 @@
+# Runtime dependencies (EC2 + local). Python 3.12.
+fastapi==0.115.6
+pydantic==2.10.4
+PyYAML==6.0.2
+python-multipart==0.0.20
+httpx==0.28.1
+feedparser==6.0.11
+openpyxl==3.1.5
+boto3==1.35.90
+anthropic[bedrock]==2.25.0
+# Windows ships no system zoneinfo database, and we do all scheduling in IST.
+# Bundling it keeps Windows dev and the AL2023 box behaving identically.
+tzdata==2024.2

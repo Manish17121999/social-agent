@@ -1,0 +1,28 @@
+[project]
+name = "acmepay-social-agent"
+version = "0.1.0"
+description = "Social media manager agent for AcmePay — analyses results, researches topics, and proposes what to post and when (IST)."
+requires-python = ">=3.12,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    "error",
+    # starlette's TestClient touches a deprecated anyio alias.
+    "default::DeprecationWarning:starlette.testclient",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = [
+    "B008",  # FastAPI dependencies are function calls in defaults by design
+    "E501",  # long lines are allowed in profile prose and test fixtures
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]  # conftest sets env vars before importing the app
